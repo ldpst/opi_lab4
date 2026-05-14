@@ -1,22 +1,26 @@
 package com.ldpst.beans;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.ldpst.entity.Point;
-import com.ldpst.utils.PointDAO;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Named;
-import org.primefaces.PrimeFaces;
-
 import java.io.Serializable;
+import java.util.List;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import java.util.List;
+import com.ldpst.entity.Point;
+import com.ldpst.utils.PointDAO;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 
 @Named("controllerBean")
 @ApplicationScoped
 public class ControllerBean implements Serializable {
     private final PointDAO pointDAO = new PointDAO();
     private List<Point> points = pointDAO.findAll();
+
+    @Inject
+    private MBeanRegistry mBeanRegistry;
 
     public ControllerBean() {
     }
@@ -36,6 +40,7 @@ public class ControllerBean implements Serializable {
 
     public void addPoint(Point point) {
         points.add(point);
+        mBeanRegistry.registerPoint(point.getCheck());
         pointDAO.save(point);
     }
 
